@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus Links — Nexus Vault</title>
+  <meta name="description" content="Gerenciador pessoal de links e favoritos salvo no seu servidor.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <!-- Camadas atmosféricas HUD do Nexus Design System -->
+  <div class="hud-backdrop" aria-hidden="true">
+    <svg class="hud-noodles" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <filter id="noodle-glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="0.18" result="blur"/>
+          <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+        </filter>
+      </defs>
+      <path d="M 15,-10 C 15,30 85,70 85,110" fill="none" stroke="rgba(255,171,0,0.06)" stroke-width="0.1"/>
+      <path class="noodle-runner" d="M 15,-10 C 15,30 85,70 85,110" fill="none" stroke="#FF6D00" stroke-width="0.22" filter="url(#noodle-glow)" stroke-dasharray="10 150">
+        <animate attributeName="stroke-dashoffset" from="150" to="0" dur="6s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 85,-10 C 85,40 20,60 20,110" fill="none" stroke="rgba(255,171,0,0.06)" stroke-width="0.1"/>
+      <path class="noodle-runner" d="M 85,-10 C 85,40 20,60 20,110" fill="none" stroke="#FFAB00" stroke-width="0.22" filter="url(#noodle-glow)" stroke-dasharray="15 150">
+        <animate attributeName="stroke-dashoffset" from="150" to="0" dur="8.5s" repeatCount="indefinite"/>
+      </path>
+      <path d="M 50,-10 C 65,30 35,60 50,110" fill="none" stroke="rgba(255,171,0,0.06)" stroke-width="0.1"/>
+      <path class="noodle-runner" d="M 50,-10 C 65,30 35,60 50,110" fill="none" stroke="#E65100" stroke-width="0.16" filter="url(#noodle-glow)" stroke-dasharray="5 100">
+        <animate attributeName="stroke-dashoffset" from="100" to="0" dur="4.2s" repeatCount="indefinite"/>
+      </path>
+    </svg>
+    <div class="hud-wedge hud-wedge-bottom"></div>
+    <div class="hud-wedge hud-wedge-dark"></div>
+    <div class="hud-wedge hud-wedge-topleft"></div>
+    <div class="hud-scanlines"></div>
+    <div class="hud-vignette"></div>
+  </div>
+
+  <!-- Tela de Login / Setup Inicial (Clearance Terminal) -->
+  <section class="auth-screen" id="auth-screen" hidden>
+    <div class="auth-card glow-card">
+      <span class="corner corner-tl" aria-hidden="true"></span>
+      <span class="corner corner-tr" aria-hidden="true"></span>
+      <span class="corner corner-bl" aria-hidden="true"></span>
+      <span class="corner corner-br" aria-hidden="true"></span>
+
+      <div class="auth-head-meta">
+        <div class="sys-badge">
+          <span class="sys-badge-pill">AUTH_REQ</span>
+          <span class="sys-badge-ver">VAULT // LOCAL</span>
+        </div>
+        <div class="barcode-strip" aria-hidden="true">
+          <span style="width:3px"></span><span style="width:6px"></span><span style="width:2px"></span>
+          <span style="width:8px"></span><span style="width:3px"></span><span style="width:5px"></span>
+          <span style="width:2px"></span><span style="width:4px"></span><span style="width:9px"></span>
+        </div>
+      </div>
+
+      <h1 class="auth-title text-metallic" id="auth-title">Meus Links</h1>
+      <p class="auth-subtitle" id="auth-subtitle">Digite sua senha para acessar seus links salvos.</p>
+
+      <form class="auth-form" id="auth-form">
+        <div class="field">
+          <label for="auth-password">Senha de acesso</label>
+          <input
+            id="auth-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="ENTER ACCESS_KEY..."
+            required
+          >
+        </div>
+
+        <div class="field" id="auth-confirm-wrap" hidden>
+          <label for="auth-password-confirm">Confirmar senha</label>
+          <input
+            id="auth-password-confirm"
+            name="passwordConfirm"
+            type="password"
+            autocomplete="new-password"
+            placeholder="CONFIRM ACCESS_KEY..."
+          >
+        </div>
+
+        <p class="form-error" id="auth-error" role="alert" hidden></p>
+
+        <button type="submit" class="btn btn-scifi btn-full" id="auth-submit">
+          <span class="scifi-rail scifi-rail-l" aria-hidden="true"></span>
+          <span class="scifi-rail scifi-rail-r" aria-hidden="true"></span>
+          <span class="scifi-sheen" aria-hidden="true"></span>
+          <span class="btn-label" id="auth-submit-label">Entrar</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Aplicação Principal -->
+  <div class="app-shell" id="app-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-brand">
+          <div class="nexus-logo-box" aria-hidden="true">
+            <span class="nexus-logo-core"></span>
+          </div>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1 class="brand-title">Meus Links</h1>
+              <span class="brand-bracket" id="total-count">[0]</span>
+            </div>
+            <p class="brand-sub">Personal Bookmark Vault</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-scifi" id="btn-new-link">
+            <span class="scifi-rail scifi-rail-l" aria-hidden="true"></span>
+            <span class="scifi-rail scifi-rail-r" aria-hidden="true"></span>
+            <span class="scifi-sheen" aria-hidden="true"></span>
+            <span class="btn-label">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Novo link</span>
+            </span>
+          </button>
+
+          <button type="button" class="btn btn-outline icon-text-btn" id="btn-backup" aria-label="Backup e importação" title="Exportar ou importar backup JSON">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span class="hide-mobile">Backup</span>
+          </button>
+
+          <button type="button" class="btn btn-nav-text icon-text-btn" id="btn-logout" aria-label="Sair" title="Sair">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span class="hide-mobile">Sair</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Barra de comando / busca rápida -->
+      <section class="search-section" aria-label="Busca rápida">
+        <div class="command-bar">
+          <span class="search-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="BUSCAR POR TÍTULO, URL, PASTA OU DESCRIÇÃO..."
+            aria-label="Buscar links salvos"
+            autocomplete="off"
+          >
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <button type="button" class="btn-terminal-clear" id="search-clear" aria-label="Limpar busca" hidden>
+            Limpar
+          </button>
+        </div>
+      </section>
+
+      <!-- Filtro de pastas / categorias -->
+      <nav class="categories-bar" aria-label="Pastas de links">
+        <div class="categories-list" id="categories-list"></div>
+        <button type="button" class="pill pill-manage" id="btn-manage-categories" title="Criar, renomear ou excluir pastas">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            <line x1="12" y1="11" x2="12" y2="17"/>
+            <line x1="9" y1="14" x2="15" y2="14"/>
+          </svg>
+          <span>Pastas</span>
+        </button>
+      </nav>
+
+      <!-- Seção de Fixados no topo -->
+      <section class="links-group" id="pinned-section" aria-labelledby="pinned-heading" hidden>
+        <div class="group-header section-rail">
+          <div class="group-header-copy">
+            <span class="section-eyebrow">PRIORITY_01</span>
+            <h2 class="group-title" id="pinned-heading">Fixados no topo</h2>
+          </div>
+          <span class="group-count" id="pinned-count">[0]</span>
+        </div>
+        <ul class="links-grid" id="pinned-list"></ul>
+      </section>
+
+      <!-- Lista principal de links -->
+      <section class="links-group" id="regular-section" aria-labelledby="regular-heading">
+        <div class="group-header section-rail" id="regular-header">
+          <div class="group-header-copy">
+            <span class="section-eyebrow" id="regular-eyebrow">ARCHIVE_02</span>
+            <h2 class="group-title" id="regular-heading">Todos os links</h2>
+          </div>
+          <span class="group-count" id="regular-count">[0]</span>
+        </div>
+        <ul class="links-grid" id="regular-list"></ul>
+      </section>
+
+      <!-- Estado vazio -->
+      <section class="empty-state glow-card" id="empty-state" hidden>
+        <span class="corner corner-tl" aria-hidden="true"></span>
+        <span class="corner corner-tr" aria-hidden="true"></span>
+        <span class="corner corner-bl" aria-hidden="true"></span>
+        <span class="corner corner-br" aria-hidden="true"></span>
+        <div class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <h2 class="empty-title" id="empty-title">Nenhum link encontrado</h2>
+        <p class="empty-text" id="empty-text">Adicione seu primeiro link para começar sua biblioteca pessoal.</p>
+        <button type="button" class="btn btn-scifi" id="empty-action">
+          <span class="scifi-rail scifi-rail-l" aria-hidden="true"></span>
+          <span class="scifi-rail scifi-rail-r" aria-hidden="true"></span>
+          <span class="scifi-sheen" aria-hidden="true"></span>
+          <span class="btn-label" id="empty-action-label">Adicionar link</span>
+        </button>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>VAULT.SYS // PERSONAL BOOKMARKS</span>
+      <span class="footer-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        SQLITE SYNC: ACTIVE
+      </span>
+    </footer>
+  </div>
+
+  <!-- Modal: Adicionar / Editar Link -->
+  <dialog class="modal" id="link-modal" aria-labelledby="link-modal-title">
+    <span class="corner corner-tl" aria-hidden="true"></span>
+    <span class="corner corner-tr" aria-hidden="true"></span>
+    <span class="corner corner-bl" aria-hidden="true"></span>
+    <span class="corner corner-br" aria-hidden="true"></span>
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow">LINK_ENTRY</span>
+        <h2 class="modal-title" id="link-modal-title">Novo link</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <form class="modal-form" id="link-form">
+      <input type="hidden" id="link-id">
+
+      <div class="field">
+        <label for="link-url">URL *</label>
+        <input
+          id="link-url"
+          name="url"
+          type="text"
+          inputmode="url"
+          placeholder="https://exemplo.com"
+          required
+        >
+      </div>
+
+      <div class="field">
+        <label for="link-title">Título <span class="label-hint">(opcional — usa o domínio se vazio)</span></label>
+        <input
+          id="link-title"
+          name="title"
+          type="text"
+          maxlength="120"
+          placeholder="Ex.: Painel do Dokploy"
+        >
+      </div>
+
+      <div class="field">
+        <label for="link-description">Descrição <span class="label-hint">(opcional)</span></label>
+        <input
+          id="link-description"
+          name="description"
+          type="text"
+          maxlength="280"
+          placeholder="Anotação rápida para facilitar a busca"
+        >
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label for="link-category">Pasta</label>
+          <button type="button" class="text-link-btn" id="btn-quick-new-cat">+ Nova pasta</button>
+        </div>
+        <select id="link-category" name="category_id"></select>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="link-pinned" name="pinned">
+        <span>Fixar este link no topo</span>
+      </label>
+
+      <p class="form-error" id="link-form-error" role="alert" hidden></p>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+        <button type="submit" class="btn btn-scifi" id="link-save-btn">
+          <span class="scifi-rail scifi-rail-l" aria-hidden="true"></span>
+          <span class="scifi-rail scifi-rail-r" aria-hidden="true"></span>
+          <span class="scifi-sheen" aria-hidden="true"></span>
+          <span class="btn-label" id="link-save-label">Salvar link</span>
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Gerenciar Pastas -->
+  <dialog class="modal" id="categories-modal" aria-labelledby="categories-modal-title">
+    <span class="corner corner-tl" aria-hidden="true"></span>
+    <span class="corner corner-tr" aria-hidden="true"></span>
+    <span class="corner corner-bl" aria-hidden="true"></span>
+    <span class="corner corner-br" aria-hidden="true"></span>
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow">DIRECTORIES</span>
+        <h2 class="modal-title" id="categories-modal-title">Gerenciar pastas</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form class="inline-create-form" id="category-create-form">
+        <input
+          id="new-category-name"
+          type="text"
+          maxlength="40"
+          placeholder="NOME DA NOVA PASTA (EX.: FINANÇAS)"
+          aria-label="Nome da nova pasta"
+          required
+        >
+        <button type="submit" class="btn btn-terminal">Criar</button>
+      </form>
+      <p class="form-error" id="category-form-error" role="alert" hidden></p>
+
+      <ul class="manage-cat-list" id="manage-cat-list"></ul>
+      <p class="helper-note">Excluir uma pasta não apaga seus links — eles passam para "Sem pasta".</p>
+    </div>
+  </dialog>
+
+  <!-- Modal: Backup (Exportar / Importar) -->
+  <dialog class="modal" id="backup-modal" aria-labelledby="backup-modal-title">
+    <span class="corner corner-tl" aria-hidden="true"></span>
+    <span class="corner corner-tr" aria-hidden="true"></span>
+    <span class="corner corner-bl" aria-hidden="true"></span>
+    <span class="corner corner-br" aria-hidden="true"></span>
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow">DATA_TRANSFER</span>
+        <h2 class="modal-title" id="backup-modal-title">Backup dos seus links</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body backup-body">
+      <div class="backup-block">
+        <h3>Exportar backup</h3>
+        <p>Baixe uma cópia em JSON com todas as suas pastas e links salvos.</p>
+        <a class="btn btn-scifi" href="./api/export" download="meus-links-backup.json">
+          <span class="scifi-rail scifi-rail-l" aria-hidden="true"></span>
+          <span class="scifi-rail scifi-rail-r" aria-hidden="true"></span>
+          <span class="scifi-sheen" aria-hidden="true"></span>
+          <span class="btn-label">Baixar backup (.json)</span>
+        </a>
+      </div>
+
+      <div class="backup-divider"></div>
+
+      <div class="backup-block">
+        <h3>Importar backup</h3>
+        <p>Importe um arquivo JSON exportado anteriormente (URLs já existentes não são duplicadas).</p>
+        <label class="btn btn-terminal file-upload-btn">
+          <span>Selecionar arquivo .json</span>
+          <input type="file" id="import-file-input" accept="application/json,.json" hidden>
+        </label>
+        <p class="form-error" id="import-error" role="alert" hidden></p>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modal: Confirmação de Exclusão -->
+  <dialog class="modal modal-sm" id="confirm-modal" aria-labelledby="confirm-title">
+    <span class="corner corner-tl" aria-hidden="true"></span>
+    <span class="corner corner-tr" aria-hidden="true"></span>
+    <span class="corner corner-bl" aria-hidden="true"></span>
+    <span class="corner corner-br" aria-hidden="true"></span>
+    <div class="modal-header">
+      <div>
+        <span class="modal-eyebrow">CONFIRM_OP</span>
+        <h2 class="modal-title" id="confirm-title">Confirmar exclusão</h2>
+      </div>
+      <button type="button" class="icon-btn" data-close-modal aria-label="Fechar">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="confirm-text" id="confirm-text"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+        <button type="button" class="btn btn-danger" id="confirm-ok-btn">Excluir</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast de feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
